@@ -4,21 +4,29 @@ import plotly.express as px
 import random
 import matplotlib.pyplot as plt
 import time
+import pickle
+
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+from util import make_gif
+
 
 time = int(time.time())
-width = 10
-height = width
-percolation_density = .01
-steps = 10
-save_interval = int(steps/10)
+width = 10000
+height = 2000
+percolation_density = .001
+steps = 1000
+save_interval = int(steps/20)
 
 
 def visualize(world, run_name='', steps=''):
     fig, ax = plt.subplots(figsize=(10, 10))
     ax.imshow(world, cmap="binary", interpolation="none")
     ax.set_title(
-        f'Run:{run_name} | p_density: {percolation_density} | step: {steps}',
-        fontsize=16
+        f'Run:{run_name} | p_density: {percolation_density} | step: {steps} | size: {width}x{height}',
+        fontsize=12
     )
     ax.set_xlabel('')
     ax.set_ylabel('')
@@ -53,29 +61,45 @@ def run_rule(world, added_world):
 
 
 def run():
+    print('================')
+    print('================')    
+    print(f'Run name: {time}')
+    print(f'width: {width} | height: {height} | p_density : {percolation_density} | steps: {steps} | save interval: {save_interval}')
+    print('================')
+    print('================')    
     world = percolation(
         np.zeros(
-            (width, height), dtype=int
+            (height, width), dtype=int
         ),
         percolation_density
     )
     tape = []
-    for i in range(steps):
-        if i % save_interval == 0:
-            print(f'On step {i} of {steps}. Saving and visualizing')
-            tape.append((
-                world, i
-            ))
-            visualize(world, time, i)
-        world = run_rule(
-            world,
-            percolation(
-                np.zeros(
-                    (width, height), dtype=int
-                ),
-                percolation_density)
-            )        
+    try:
+        for i in range(steps):
+            if i % save_interval == 0:
+                print(f'On step {i} of {steps}. Saving and visualizing')
+                tape.append((
+                    world, i
+                ))
+                visualize(world, time, i+1)
+            world = run_rule(
+                world,
+                percolation(
+                    np.zeros(
+                        (height, width), dtype=int
+                    ),
+                    percolation_density)
+                )
+    except Exception as e:
+        print('WARNING: Calculation stopped with error:')
+        print(type(e))
+        print(e)
+        
     tape.append((world, steps-1))
+    visualize(world, time, steps)
+    make_gif(f'output/{time}')
+    with open(f'output/data/{time}.pickle', 'wb') as f:
+        f.write(pickle.dumps(tape))
     return tape
 
 
