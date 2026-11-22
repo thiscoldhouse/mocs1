@@ -1,0 +1,22 @@
+name: Reject Jupyter Notebooks
+
+on: pull_request: push:
+
+jobs: check-notebooks: runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Reject notebook files
+    run: |
+      NOTEBOOKS=$(find . -type f -name "*.ipynb" \
+        -not -path "./.git/*")
+
+      if [ -n "$NOTEBOOKS" ]; then
+        echo "::error::Jupyter Notebook files are not allowed!"
+        echo "$NOTEBOOKS"
+        exit 1
+      fi
+
+      echo "No Jupyter notebooks found."
