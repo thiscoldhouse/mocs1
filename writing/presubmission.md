@@ -1,6 +1,6 @@
 ---
 title: "Mud splatters on cars"
-subtitle: "A MOCS1 project presubmission"
+subtitle: "A MOCS1 project draft"
 author: "Callie, Ale, Raghav, Sam (team CARS!)"
 documentclass: article
 classoption:
@@ -91,4 +91,67 @@ This model simulates the process of mud spraying from below. Mud-agents rise fro
 
 This model is intended to simulate the process of a uniform film of sediment suspended in water falling, rapidly depositing the sediment on the surface, and drying using an agent-based model. 
 The initial condition will be a uniform “film” of agents representing mud particles under the influence of gravity and thus with noisy velocity downwards (though not uniformly so). Agents which are surrounded by a large number of other agents will move more slowly than agents on their own (i.e., that are carried more by the water). Agents’ hydration will also be tracked proportional to time since the start of the simulation. Dehydration will also cause the agents to slow and eventually come to a stop as they spend more time on the surface to mimic drying. This should provide a mechanism for clumping together. Experiments will include varying the noisiness of the initial agent velocities and direction of travel, altering the speed of dehydration, and alternating the strength of the neighborhood-slowing mechanism. 
+
+
+## Method
+
+We implement the thin-film model as a two-dimensional agent-based simulation, adapted from the Vicsek/boids models discussed in class. Each agent is a parcel of mud carried in a falling film of water. Instead of aligning with one another as in the Vicsek model, agents fall under gravity, are slowed by crowding, and gradually dry out.
+
+**Domain and initial conditions.** The simulation runs in a square domain of side $L$, periodic in the horizontal direction ($x$). The bottom edge ($y = 0$) is a sticky boundary representing the place where the film comes to rest. We place $N = \rho L^2$ agents uniformly at random, where $\rho$ is the agent density, so the film starts as a uniform sheet. Every agent begins fully hydrated ($h_i = 1$) and pointed straight down. Each agent $i$ gets a fixed base speed $v_i = v_0(1 + \sigma_v \xi_i)$, with $\xi_i \sim \mathcal{N}(0,1)$, so some parcels naturally fall faster than others.
+
+**Direction of travel.** At each time step, agent $i$ moves at an angle
+$$\theta_i = -\tfrac{\pi}{2} + \eta\, u_i, \qquad u_i \sim \mathcal{U}(-\pi, \pi),$$
+so agents fall downward with angular noise of strength $\eta$.
+
+**Crowding.** Agents within the influence radius $r_0$ of each other slow each other down, and how much depends on where the neighbor sits. For agent $i$ and a neighbor $j$ at offset $\mathbf{d}_{ij}$, let $c_{ij} = -d_{ij,y}/|\mathbf{d}_{ij}|$ be the cosine of the angle between $\mathbf{d}_{ij}$ and the downward direction. The neighbor's weight is
+$$w_{ij} = w_\text{back} + (w_\text{front} - w_\text{back})\,\frac{1 + c_{ij}}{2},$$
+which equals $w_\text{front}$ for a neighbor directly below and $w_\text{back}$ for one directly above. We use $w_\text{back} > w_\text{front}$, so mud piling up behind an agent slows it more than mud ahead of it. The agent's weighted neighbor count is $n_i = \sum_j w_{ij}$.
+
+**Drying.** Every agent loses hydration at a constant rate $\gamma$. Agents that have reached the bottom edge lose an extra $\gamma_s$ per unit time:
+$$h_i(t + \Delta t) = \max\!\left(0,\; h_i(t) - \Delta t\,(\gamma + \gamma_s \ell_i)\right),$$
+where $\ell_i = 1$ once agent $i$ has landed and $0$ before.
+
+**Speed.** Crowding and drying together set the agent's speed:
+$$s_i = \frac{v_i\, h_i}{1 + k\, n_i},$$
+where $k$ is the crowding strength. An isolated, wet agent moves at its base speed, and a fully dried agent stops ($h_i = 0$).
+
+**Separation.** To keep agents from piling up at the same point, any two agents closer than $r_\text{sep}$ push each other apart along the line between them. The push has magnitude $1 - |\mathbf{d}_{ij}|/r_\text{sep}$, so it is zero at distance $r_\text{sep}$ and strongest at contact. Agent $i$'s total separation force $\mathbf{F}_i$ is the sum of these pushes, scaled by the separation strength $\beta$.
+
+**Position update.** Each step, positions update as
+$$\mathbf{x}_i(t + \Delta t) = \mathbf{x}_i(t) + \Delta t \left[ s_i (\cos\theta_i, \sin\theta_i) + \beta\, \mathbf{F}_i \right].$$
+Horizontal positions wrap around the periodic boundary. An agent that reaches $y \le 0$ is placed at $y = 0$ and marked as landed, after which it dries faster. Neighbor searches use a k-d tree (`scipy.spatial.cKDTree`) with periodic boundaries.
+
+**Experiments.** Starting from the baseline values in Table 1, we will vary (i) the angular noise $\eta$ and the spread of initial speeds $\sigma_v$, (ii) the drying rates $\gamma$ and $\gamma_s$, and (iii) the crowding strength $k$ along with the front/back asymmetry $w_\text{back}/w_\text{front}$. For each setting, we will check whether the deposited agents form arched "frown" clusters like those in Figures 1–3.
+
+| Parameter | Symbol | Value |
+|---|---|---|
+| Domain size | $L$ | 32 |
+| Agent density | $\rho$ | 10 |
+| Influence radius | $r_0$ | 0.3 |
+| Base speed | $v_0$ | 0.3 |
+| Speed variation | $\sigma_v$ | 0.05 |
+| Angular noise | $\eta$ | 0.1 |
+| Crowding strength | $k$ | 1 |
+| Front / back weights | $w_\text{front}, w_\text{back}$ | 0.5, 2.3 |
+| Drying rate (all / landed) | $\gamma, \gamma_s$ | 0.01, 0.03 |
+| Separation radius / strength | $r_\text{sep}, \beta$ | 0.1, 0.6 |
+| Time step / duration | $\Delta t$, $T$ | 1, 100 |
+
+: Baseline parameters for the thin-film model.
+
+![Result based on the parameters above of the thin film falling](img/A4_last_frame.png){width=40%}
+
+## Things to add:
+
+### Analysis
+For every model, and for the photographs in Figures 1–3, we will measure the deposited mud using the following statistics:
+
+* **Number of arches** per unit width of surface.
+* **Arch width**: the horizontal distance between the two ends of an arch, averaged over all arches.
+* **Arch aspect ratio**: the height of an arch's peak divided by its width.
+
+To identify arches, we reduce the deposited mud to a height profile $y(x)$ along the surface and treat each stretch between neighboring local minima as one arch. A model reproduces the pattern if its statistics match those of the real mud across a range of parameters.
+
+### Networks
+To compare patterns across models, we will convert each final state into a network. Nodes are mud particles (agents, or muddy cells in the cellular automaton), and two nodes are connected if they are within distance $r$ of each other. Connected components correspond to mud clusters, and we will compare the cluster size distribution, degree distribution, and clustering coefficient across models and against networks built from the photographs.
 
