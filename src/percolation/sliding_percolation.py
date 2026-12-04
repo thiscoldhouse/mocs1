@@ -29,7 +29,7 @@ def run_rule(world, added_world):
         new_added_world = added_world & cell_can_stick
         added_world = added_world - new_added_world
         world = world | new_added_world
-        added_world = np.roll(added_world, -1, axis=0)
+        added_world = np.roll(added_world, 1, axis=0)
     return world
 
 
