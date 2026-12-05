@@ -1,5 +1,7 @@
 *~
 \#*\#
 *.ipynb
-*__pycache__*
-**/output/
+__pycache__/
+output/
+.DS_Store
+.venv/
