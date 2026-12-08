@@ -57,7 +57,7 @@ qv = ax.scatter(
     cmap="viridis",
     vmin=0,
     vmax=1,
-    s=5,
+    s=1,
 )
 ax.set_xlim(0, L)
 ax.set_ylim(-1, L)
@@ -65,7 +65,7 @@ ax.set_aspect("equal")
 plt.close()
 
 r_sep = 0.1  # boids closer than this repel
-sep_strength = 0.6  # how strongly they steer apart
+sep_strength = 0.1  # how strongly they steer apart
 
 def separation_force(pos, tree):
     pairs = tree.query_pairs(r_sep, output_type="ndarray")
