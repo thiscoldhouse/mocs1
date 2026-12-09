@@ -42,6 +42,20 @@ header-includes:
 - \setbeamertemplate{footline}{}
 
 ---
+# 
+
+\centering
+![](img/mud2.jpg)
+
+# 
+
+\centering
+![](img/mud3.jpg)
+
+# 
+
+\centering
+![](img/car1.png)
 
 # Three mechanisms
 
@@ -92,6 +106,7 @@ header-includes:
 - Slow down over time (friction/drying/adhesion)
 - Slow when they are close to other particles (cohesion)
 - More when particles are above than below (slide faster in each other's wet wake)
+- (Future work) add iterative percolation
 
 # 
 \centering
@@ -109,10 +124,42 @@ header-includes:
 - Stuck drops become mud, which later drops treat like pegs
 - Drops that reach the bottom edge drain off
 
+# Metrics and validation (mostly future work)
+
+- **Vibes (great)**
+
+## Generating validation dataset
+\footnotesize
+- Take (more) photos of mud on cars
+- Print pictures and take location-mathched photos with real mud
+
+## Dimension 
+\footnotesize
+- Box counting method to compare fractal dimensions between car image and our models
+
+
+## Graph-based image 
+\small
+- Using the outpuput of the agent based model, we connected components with the radius of influence
+- For each connected component in the final output, we will determine:
+  - length, displacement, height, curvature, thickness
+  
+
 # 
 
+\centering
 
+![](img/boxcounting_boids.png)
 
-# Validation 
+# 
 
-- 
+\centering
+
+![](img/boxcounting_car.png)
+
+# 
+
+\centering
+
+![](img/boxcounting_galton.png)
+
