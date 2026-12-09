@@ -18,25 +18,25 @@ from IPython.display import HTML
 
 
 L = 32.0  # size of the world
-
-# spatial density of boids
-density = 10
+density = 10  # spatial density of boids
 N = int(density * L**2)  # number of boids
-
-r0 = 0.3  # influence distance
 deltat = 1.0  # timestep of integration
+duration = 100  # duration of simulation
 v0 = 0.3  # speed in deltat time units
 
-# duration of simulation
-duration = 100
-
 # experimental params
+r0 = 0.3  # influence distance
 angle_noise = 0.1  # per-step noise in direction of travel
 speed_noise = 0.05  # std of initial per-agent speed variation (fraction of v0)
 slow_strength = 1  # strength of slowing due to neighbours
 dehyd_rate = 0.01  # hydration lost per unit time (everyone)
-surface_dehyd = 0.03  # extra hydration lost per unit time once on the surface
 
+# Differential stickiness by the position of the neighbours
+w_front = 0.5  # weight for neighbours directly below (ahead)
+w_back = 2.3  # weight for neighbours directly above (behind)
+
+r_sep = 0.1  # boids closer than this repel
+sep_strength = 0.1  # how strongly they steer apart
 
 # initial conditions
 pos = np.random.uniform(0, L, size=(N, 2))
@@ -45,7 +45,7 @@ base_speed = v0 * np.clip(
     1 + speed_noise * np.random.randn(N), 0.1, None
 )  # fixed per agent
 hydration = np.ones(N)  # 1 = wet, 0 = dry
-landed = np.zeros(N, dtype=bool)
+drained = np.zeros((int(duration / deltat)))
 
 # sets up the plot with initial conditions
 fig, ax = plt.subplots(figsize=(6, 6), dpi=300)
@@ -64,8 +64,6 @@ ax.set_ylim(-1, L)
 ax.set_aspect("equal")
 plt.close()
 
-r_sep = 0.1  # boids closer than this repel
-sep_strength = 0.1  # how strongly they steer apart
 
 def separation_force(pos, tree):
     pairs = tree.query_pairs(r_sep, output_type="ndarray")
@@ -84,10 +82,6 @@ def separation_force(pos, tree):
     np.add.at(force, j, -push)  # j is pushed away from i
     return force
 
-
-# Differential stickiness by the position of the neighbours
-w_front = 0.5  # weight for neighbours directly below (ahead)
-w_back = 2.3  # weight for neighbours directly above (behind)
 
 def weighted_neighbours(pos, tree, r0, w_front, w_back):
     pairs = tree.query_pairs(r0, output_type="ndarray")
@@ -110,8 +104,10 @@ def weighted_neighbours(pos, tree, r0, w_front, w_back):
 
 # the model itself
 def animate(i):
+    global pos, hydration, base_speed #, drained
 
-    global pos, hydration, landed
+    if len(pos) == 0: # every boid has drained off
+        return (qv,)
 
     # cKDTree is a class that looks up nearest neighbours with different definitions
     tree = cKDTree(pos, boxsize=[L, 2 * L])
@@ -119,14 +115,14 @@ def animate(i):
     n_neigh = weighted_neighbours(pos, tree, r0, w_front, w_back)
 
     # dry off a bit
-    hydration -= deltat * (dehyd_rate + surface_dehyd * landed)
+    hydration -= deltat * dehyd_rate 
     hydration = np.clip(hydration, 0, 1)
 
     # slowed by drying and crowding
     speed = base_speed / (1 + slow_strength * n_neigh) * hydration
 
     # add noise to direction
-    theta = -np.pi / 2 + angle_noise * np.random.uniform(-np.pi, np.pi, size=N)
+    theta = -np.pi / 2 + angle_noise * np.random.uniform(-np.pi, np.pi, size=len(pos))
     cos = np.cos(theta)
     sin = np.sin(theta)
 
@@ -135,14 +131,14 @@ def animate(i):
     vel += sep_strength * separation_force(pos, tree)
     pos += deltat * vel
 
-    # periodic in x, sticky floor
+    # periodic in x, drain off the bottom
     pos[:, 0] %= L
-    hit = pos[:, 1] <= 0
-    pos[hit, 1] = 0
-    landed |= hit
     pos[:, 1] = np.minimum(pos[:, 1], L)
+    keep = pos[:, 1] > 0
+    drained[int(i)] = int((~keep).sum())
+    pos, base_speed, hydration = pos[keep], base_speed[keep], hydration[keep] 
 
-    # update quiver plot
+    # update scatter plot
     qv.set_offsets(pos)
     qv.set_array(hydration)
     return (qv,)
@@ -151,7 +147,15 @@ def animate(i):
 anim = FuncAnimation(
     fig, animate, np.arange(1, duration / deltat), interval=100 * deltat, blit=True
 )
-HTML(anim.to_html5_video())
 
 anim.save(f"output/A4_thin_film_falls.gif", dpi=90, fps=5)
 fig.savefig("output/A4_last_frame.png")
+
+print(f"started with {N} boids, {len(pos)} still on the panel")
+print(f"drained off: {drained.sum()} ({drained.sum() / N:.1%})")
+
+plt.figure(figsize=(5, 3))
+plt.plot(np.cumsum(drained))
+plt.xlabel("step")
+plt.ylabel("boids drained (cumulative)")
+plt.savefig("output/A4_cum_boids_drained.png")
