@@ -1,3 +1,65 @@
+---
+title: "Mud splatters on cars"
+subtitle: "A MOCS1 project draft"
+author: "Callie, Ale, Raghav, Sam (team CARS!)"
+documentclass: article
+classoption:
+  - 11pt
+linestretch: 1
+numbersections: false
+toc: false
+toc-depth: 2
+colorlinks: true
+
+bibliography: refs.bib
+figPrefix:
+  - "Figure"
+  - "Figures"
+csl: chicago-author-date.csl
+header-includes:
+  - \usepackage[T1]{fontenc}
+  - \usepackage{microtype}
+  - \usepackage{graphicx}
+  - \usepackage{xcolor}
+  - \usepackage{fancyhdr}
+  - \usepackage{titlesec}
+  - \usepackage{newtxtext}
+  - \definecolor{MidnightBlue}{HTML}{19365C}
+  - \pagestyle{fancy}
+  - \fancyhf{}
+  - \fancyhead[L]{\small\textit{Mud splatters on cars}}
+  - \fancyhead[R]{\small\textit{Team CARS}}
+  - \fancyfoot[C]{\thepage}
+  - \setlength{\headheight}{14pt}
+  - \setlength{\columnsep}{0.28in}
+  - \titleformat{\section}{\large\bfseries}{\thesection}{0.5em}{}
+  - \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+  - \setlength{\parindent}{0pt}
+  - \setlength{\parskip}{6pt}
+  - \usepackage{caption}
+  - \usepackage{float}
+  - \usepackage{booktabs}
+  - \usepackage{adjustbox}
+  - \usepackage{etoolbox}  
+  - \captionsetup[figure]{
+      font={small},
+      labelfont={bf,sf},
+      textfont={small},
+      labelsep=period,
+      justification=centering,
+      singlelinecheck=false,
+      skip=6pt
+    }
+  - \captionsetup[table]{
+      font={small},
+      labelfont={bf,sf},
+      labelsep=period,
+      justification=raggedright,
+      singlelinecheck=false,
+      skip=6pt
+    }
+---
+
 Our goal is to determine whether and by what mechanism mud "frowns" on
 cars --- which are ubiquitous in muddy Vermont --- can be described
 using simple mathematical models described in class. An example of these
@@ -5,14 +67,7 @@ frowns is provided in Figures 1 and 2, though the pattern (or perhaps
 similar patterns) may be visible in other media, such as deposition from
 suspended sediment (soy milk) shown in Figure 3.
 
-<figure>
-<p><span class="image placeholder"
-data-original-image-src="img/mud2.jpg" data-original-image-title=""
-width="40%" height="\textheight">Mud splatter pattern on a relatively
-less dirty car, at least by Ale's standards.</span></p>
-<figcaption>Mud splatter pattern on a relatively less dirty car, at
-least by Ale’s standards.</figcaption>
-</figure>
+![Mud splatter pattern on a relatively less dirty car, at least by Ale's standards.](img/mud2.jpg){width=40%}
 
 As all of the theoretical models which we have speculated may be the
 cause of the patterns are thus far unsatisfying as mechanisms, our
@@ -21,14 +76,7 @@ evaluated for their ability to capture the same patterns using simple,
 physically plausible mechanisms (gravity, friction, spray force, drying,
 et cetera). The currently proposed models are as follows:
 
-<figure>
-<p><span class="image placeholder" data-original-image-src="truck.jpg"
-data-original-image-title="" width="40%" height="\textheight">Mud
-splatters on the back of a pick-up truck, about two-meters
-high.</span></p>
-<figcaption>Mud splatters on the back of a pick-up truck, about
-two-meters high.</figcaption>
-</figure>
+![Mud splatters on the back of a pick-up truck, about two-meters high.](truck.jpg){width=40%}
 
 ## Percolation + Cellular Automat(ish)
 
@@ -44,13 +92,7 @@ neighborhood (to ensure one axis of symmetry). Cells with mud from
 previous steps will remain muddy, but new muddy cells with no muddy
 neighbors disappear.
 
-<figure>
-<p><span class="image placeholder" data-original-image-src="soymilk.jpg"
-data-original-image-title="" width="40%" height="\textheight">Soy milk
-in a jar leaves a similar pattern behind after shaking.</span></p>
-<figcaption>Soy milk in a jar leaves a similar pattern behind after
-shaking.</figcaption>
-</figure>
+![Soy milk in a jar leaves a similar pattern behind after shaking.](soymilk.jpg){width=40%}
 
 This process will be repeated until some level of saturation of the
 region. Experiments will include varying the density of the mud spray
@@ -177,14 +219,7 @@ the deposited agents form arched "frown" clusters like those in Figures
 
   : Baseline parameters for the thin-film model.
 
-<figure>
-<p><span class="image placeholder"
-data-original-image-src="img/A4_last_frame.png"
-data-original-image-title="" width="40%" height="\textheight">Result
-based on the parameters above of the thin film falling</span></p>
-<figcaption>Result based on the parameters above of the thin film
-falling</figcaption>
-</figure>
+![Result based on the parameters above of the thin film falling](img/A4_last_frame.png){width=40%}
 
 ## Stochastic lattice deposition
 
@@ -205,14 +240,7 @@ simultaneously against the lattice at the start of the time step, and
 those that fail to attach are removed. The baseline uses a
 $100 \times 100$ lattice, $p_m = 0.001$, and runs for 200 time steps.
 
-<figure id="fig:directangle">
-<p><img src="./impact_190.png" style="width:40.0%"
-alt="At the end of its 200 time steps, direct angled deposition remains highly spare." /></p>
-<figcaption>In the direct-angle impact baseline, deposits remained
-sparse through step 190 (<span class="math inline">100 × 100</span>
-lattice, <span
-class="math inline"><em>p</em><sub><em>m</em></sub> = 0.001</span>).</figcaption>
-</figure>
+![In the direct-angle impact baseline, deposits remained sparse through step 190 ($100 \times 100$ lattice, $p_m = 0.001$).](img/impact_190.png){#fig:directangle width=40%}
 
 **Sliding percolation** In this implementation, we assume candidates can
 move vertically before attaching. On each pass, a candidate sticks if
@@ -227,21 +255,12 @@ The sliding lattice model produced branched, dendritic deposits. A
 possible explanation is that protruding tips intercept descending
 particles and reduce deposition beneath them.
 
-<figure id="fig:sliding25">
-<p><img src="./sliding_25.png" style="width:40.0%"
-alt="By 25 time steps, angled deposition forms recognizable dendiritic patterns." /></p>
-<figcaption>Emergent dendritic patterns at step 25 in the sliding
-percolation model.</figcaption>
-</figure>
+![Emergent dendritic patterns at step 25 in the sliding percolation model.](img/sliding_25.png){#fig:sliding25 width=40%}
 
 250 time steps later, the entire lattice is heavily saturated, and our
 target shape is not reproduced.
 
-<figure id="fig:slide275">
-<p><img src="./sliding_275.png" style="width:40.0%"
-alt="By 25 time steps, angled deposition forms recognizable dendiritic patterns." /></p>
-<figcaption>Highly overfilled lattice at step 275.</figcaption>
-</figure>
+![Highly overfilled lattice at step 275.](img/sliding_275.png){#fig:slide275 width=40%}
 
 ## Things to add:
 
