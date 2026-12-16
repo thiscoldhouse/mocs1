@@ -1,0 +1,35 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Validation}{1}{}\protected@file@percent }
+\newlabel{sec:val}{{1}{1}{}{section.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {The difficulty of identifying positives.} It is easy to say with confidence that the simulation output at left is \emph  {not} a successful mud splatter. The simulation output at right seems right, but it is much harder to say it is a successful mud splatter without accounting for numerous image-processing issues.}}{1}{}\protected@file@percent }
+\newlabel{fig:not-mud-vs-mud}{{1}{1}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Image preparation}{1}{}\protected@file@percent }
+\newlabel{subsec:img-prep}{{1.1}{1}{}{subsection.1.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hysteresis thresholding.}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {From photograph to binary mask.} We processed the full \texttt  {mud2-cropped.jpg} image before extracting this $8\times 8$ patch. The outlined pixels both fall in the weak class. The pixel with contrast 11.0 reaches a strong pixel through the weak pixel diagonally above it to the left. The pixel with contrast 10.4 has no such path. Values are rounded only for display.}}{2}{}\protected@file@percent }
+\newlabel{fig:hysteresis}{{2}{2}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Morphological analysis (the frown)}{3}{}\protected@file@percent }
+\newlabel{subsec:morph-char}{{1.2}{3}{}{subsection.1.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Skeletonization.}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sparse graph representation.}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Connected components and branch extraction.}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Branch geometry and eligibility.}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Frown finding.}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Rasterization.}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Sensitivity of morphological statistics to rasterization resolution.} Each row represents a different discretization of the same simulated particle configuration. Geometric eligibility criteria are held fixed in pixel units. Frown fraction is the proportion of qualifying arches classified as frowns.}}{4}{}\protected@file@percent }
+\newlabel{tab:rasterization}{{1}{4}{}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Autocorrelation}{4}{}\protected@file@percent }
+\newlabel{subsec:autocorr}{{1.3}{4}{}{subsection.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Sensitivity analysis}{5}{}\protected@file@percent }
+\newlabel{subsec:sensitivity}{{1.4}{5}{}{subsection.1.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.5}Results}{6}{}\protected@file@percent }
+\newlabel{subsec:results}{{1.5}{6}{}{subsection.1.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {How far away are we likely to find more mud?} Horizontal (left) and vertical (right) autocorrelation at lags of 1\% to 6\%. The dotted line marks the 3\% lag. Shading shows the full range of values at each lag.}}{6}{}\protected@file@percent }
+\newlabel{fig:acf}{{3}{6}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Horizontally.}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Vertically.}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {How far does negative vertical autocorrelation persist?} We report the first return to zero as a percentage of the shorter image dimension. The last two rows use exactly the same particle positions and grids.}}{6}{}\protected@file@percent }
+\newlabel{tab:crossing}{{2}{6}{}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.6}Limitations}{7}{}\protected@file@percent }
+\newlabel{subsec:limitations}{{1.6}{7}{}{subsection.1.6}{}}
+\gdef \@abspage@last{7}
