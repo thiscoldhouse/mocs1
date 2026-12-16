@@ -80,17 +80,7 @@ et cetera). The currently proposed models are as follows:
 
 ## Percolation + Cellular Automat(ish)
 
-This model is intended to simulate the effect of uniform, random spray
-of mud on a vehicle using an iterative percolation with rules from
-cellular automata. The particles in the mud stick preferentially where
-mud is already present, with directional weighting. The model involves
-the successive application of the percolation model, i.e., each cell
-will be assigned to "mud" or "clean" with some constant probability
-$p_m$. After each step, mud will stick to the surface with a probability
-proportional to the number of muddy cells above it using a Moore
-neighborhood (to ensure one axis of symmetry). Cells with mud from
-previous steps will remain muddy, but new muddy cells with no muddy
-neighbors disappear.
+This model is intended to simulate the effect of uniform, random spray of mud on a vehicle using an iterative percolation with rules from cellular automata. The particles in the mud stick preferentially where mud is already present, with directional weighting. The model involves the successive application of the percolation model, i.e., each cell will be assigned to "mud" or "clean" with some constant probability $p_m$. After each step, mud will stick to the surface with a probability proportional to the number of muddy cells above it using a Moore neighborhood (to ensure one axis of symmetry). Cells with mud from previous steps will remain muddy, but new muddy cells with no muddy neighbors disappear.
 
 ![Soy milk in a jar leaves a similar pattern behind after shaking.](soymilk.jpg){width=40%}
 

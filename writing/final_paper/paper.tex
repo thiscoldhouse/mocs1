@@ -1,0 +1,330 @@
+\documentclass[          
+  reprint,
+  aps,
+  prd,
+  superscriptaddress,
+  nofootinbib
+]{revtex4-2}
+
+
+\usepackage[table]{xcolor}
+\definecolor{todoblue}{RGB}{0, 91, 187}
+\definecolor{accent1}{HTML}{DB9D47}
+\definecolor{accent2}{HTML}{8CC084}
+\definecolor{todoblue}{RGB}{0, 91, 187}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{parskip}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\usepackage{xurl}  % breaks finnicky urls on hyphens
+\usepackage{hyperref}
+\hypersetup{
+  hypertexnames=false,
+  colorlinks=true,
+  allcolors=todoblue,
+  urlcolor=todoblue,  % needs a color other than black
+  linkcolor=todoblue,
+  citecolor=todoblue,
+  pdfborder={0 0 0},
+  breaklinks=true,
+}
+
+
+\newcommand\todo[1]{\textcolor{red}{#1}}
+\newcommand{\citepos}[1]{%
+  {\NoHyper\citeauthor{#1}\endNoHyper}'s~\cite{#1}%
+}
+
+\begin{abstract}
+\end{abstract}
+
+\begin{document}
+
+\title{
+Modeling Uneven Deposition DYnamics with Cellular Automata Rules+ (MUDDYCAR+)
+}
+
+
+\author{
+  \firstname{Alejandro Javier}
+  \surname{Ruiz Iglesias}
+}
+
+\maketitle
+
+\section{Introduction}
+Our goal is to determine whether and by what mechanism mud "frowns" on cars --- which are ubiquitous in muddy Vermont --- can be described using simple mathematical models described in class. An example of these frowns is provided in Figures~\ref{fig:mud1} and \ref{fig:mud2}, though the pattern (or perhaps similar patterns) may be visible in other media, such as deposition from suspended sediment (soy milk) shown in Figure ~\ref{fig:soy}.
+
+\begin{figure}
+\centering
+  \includegraphics[width=\linewidth]{../img/mud2.jpg}
+  \caption{}
+  \label{fig:mud1}
+\end{figure}
+
+\begin{figure}
+    \centering
+  \includegraphics[width=\linewidth]{../truck.jpg}
+  \caption{}
+  \label{fig:mud2}
+\end{figure}
+\begin{figure}
+    \centering
+  \includegraphics[width=\linewidth]{../soymilk.jpg}
+  \caption{}
+  \label{fig:soy}
+\end{figure}
+
+\section{Percolation + Cellular Automatish}
+
+This model is intended to simulate the effect of uniform, random spray of mud on a vehicle using an iterative percolation with rules from cellular automata. Given enough time, both variations on this model produce a completely filled space, much like a dirty enough car does not show the characteristic mud pattern. Unfortunately, our target pattern happens in between. There are many, much simpler ways of filling a grid than this. Ultimately, this approach proved less promising than that in Section~\ref{thin-film-falling}, but we briefly explain it here nonetheless.
+
+\textbf{Iterative percolation}: The first variation involves the successive application of the percolation model, i.e., each cell will be assigned to ``mud'' or ``clean'' with some constant probability \(p_m\). After each step, new mud sticks to the surface only if there is mud in any of the cells directly above, diagonally above, or immediatley next to it, but not below, using a Moore neighborhood. Otherwise, the cell becomes clean again. Cells with mud from previous steps will remain muddy. This is intended to simulate mud hitting the car's surface at an angle, with mud only sticking to other mud; otherwise it bounces off. 
+
+Parameters include the width/height of the world, the peroclation density, and the number of steps. We chose a continuous world with wrapping boundary conditions.
+
+
+\textbf{Sliding percolation}: In a second variation of this approach, we attempt to simulate mud splatters sliding until they touch mud. After a seed percolation, we do successive, iterative percolations. On each pass, mud slides down and stops moving if it comes into contact with mud, which it can only mud directly below, diagonally below on either side. Unattached particles shift one row down before the next pass, and newly attached particles can support further attachment on following passes. Each cycle las
+
+Parameters and boundary conditions are the same as above: the width/height of the world, the peroclation density, and the number of steps. Our boundaries wrapped around.
+
+\subsection{Results}
+
+\textbf{Iterative percolation}: The iterative percolation produced hairy, many-legged spider pattern seen in Figure~\ref{fig:spiders}. Changing the paramters did not affect fundamental behavior: A bigger world resulted in more of the same pattern, and a smaller or larger percolation density meant that the spiders happened slower or faster, respectively.
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{../img/spiders.png}
+\caption{The iterative percolation creates these spider-like hairballs.}
+\label{fig:spiders}
+\end{figure}
+
+
+\textbf{Sliding percolation}: The sliding lattice model produced branched, dendritic deposits, eventually filling the entire space. Figures\ref{fig:sliding25} shows the characteristic emerging dendrite patterns. Figure~\ref{fig:slide275} shows the eventual end state. As in above, changes to paramaters merely changed the time scale.
+
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{../img/sliding_25.png}
+\caption{Emergent dendritic patterns at step 25 in the sliding
+percolation model.}
+\label{fig:sliding25}
+\end{figure}
+
+250 time steps later, the entire lattice is heavily saturated, and our
+target shape is not reproduced.
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{../img/sliding_275.png}
+\caption{Highly overfilled lattice at step 275.}
+\label{fig:slide275}
+\end{figure}
+
+
+
+\subsection{Results}
+
+\subsection{Discussion}
+
+
+
+
+\section{Thin film falling}
+\label{thin-film-falling}
+
+This model is intended to simulate the process of a uniform film of sediment suspended in water falling, rapidly depositing the sediment on the surface, and drying using an agent-based model. The initial condition will be a uniform ``film'' of agents representing mud particles under the influence of gravity and thus with noisy velocity downwards (though not uniformly so). Agents which are surrounded by a large number of other agents will move more slowly than agents on their own (i.e., that are carried more by the water). Agents' hydration will also be tracked proportional to time since the start of the simulation. Dehydration will also cause the agents to slow and eventually come to a stop as they spend more time on the surface to mimic drying. This should provide a mechanism for clumping together. Experiments will include varying the noisiness of the initial agent velocities and direction of travel, altering the speed of dehydration, and alternating the strength of the neighborhood-slowing mechanism.
+
+\todo{\textbf{
+----------- Ale's note: Starting here I just pasted the presubmission --------------
+}}
+
+\subsection{Method}
+\label{method}
+
+We implement the thin-film model as a two-dimensional agent-based
+simulation, adapted from the Vicsek/boids models discussed in class.
+Each agent is a parcel of mud carried in a falling film of water.
+Instead of aligning with one another as in the Vicsek model, agents fall
+under gravity, are slowed by crowding, and gradually dry out.
+
+\textbf{Domain and initial conditions.} The simulation runs in a square
+domain of side \(L\), periodic in the horizontal direction (\(x\)). The
+bottom edge (\(y = 0\)) is a sticky boundary representing the place
+where the film comes to rest. We place \(N = \rho L^2\) agents uniformly
+at random, where \(\rho\) is the agent density, so the film starts as a
+uniform sheet. Every agent begins fully hydrated (\(h_i = 1\)) and
+pointed straight down. Each agent \(i\) gets a fixed base speed
+\(v_i = v_0(1 + \sigma_v \xi_i)\), with \(\xi_i \sim \mathcal{N}(0,1)\),
+so some parcels naturally fall faster than others.
+
+\textbf{Direction of travel.} At each time step, agent \(i\) moves at an angle
+
+\[
+\theta_i = -\frac{\pi}{2} + \eta\, u_i, \qquad u_i \sim \mathcal{U}(-\pi, \pi),
+\]
+
+so agents fall downward with angular noise of strength \(\eta\).
+
+\textbf{Crowding.} Agents within the influence radius \(r_0\) of each
+other slow each other down, and how much depends on where the neighbor
+sits. For agent \(i\) and a neighbor \(j\) at offset
+\(\mathbf{d}_{ij}\), let \(c_{ij} = -d_{ij,y}/|\mathbf{d}_{ij}|\) be the
+cosine of the angle between \(\mathbf{d}_{ij}\) and the downward
+direction. The neighbor's weight is
+
+\[
+w_{ij} = w_\text{back} + (w_\text{front} - w_\text{back})\,\frac{1 + c_{ij}}{2},
+\]
+
+which equals \(w_\text{front}\) for a neighbor directly below and
+\(w_\text{back}\) for one directly above. We use
+\(w_\text{back} > w_\text{front}\), so mud piling up behind an agent
+slows it more than mud ahead of it. The agent's weighted neighbor count
+is \(n_i = \sum_j w_{ij}\).
+
+\textbf{Drying.} Every agent loses hydration at a constant rate
+\(\gamma\). Agents that have reached the bottom edge lose an extra
+\(\gamma_s\) per unit time:
+\[h_i(t + \Delta t) = \max\!\left(0,\; h_i(t) - \Delta t\,(\gamma + \gamma_s \ell_i)\right),\]
+where \(\ell_i = 1\) once agent \(i\) has landed and \(0\) before.
+
+\textbf{Speed.} Crowding and drying together set the agent's speed:
+\[s_i = \frac{v_i\, h_i}{1 + k\, n_i},\] where \(k\) is the crowding
+strength. An isolated, wet agent moves at its base speed, and a fully
+dried agent stops (\(h_i = 0\)).
+
+\textbf{Separation.} To keep agents from piling up at the same point,
+any two agents closer than \(r_\text{sep}\) push each other apart along
+the line between them. The push has magnitude
+\(1 - |\mathbf{d}_{ij}|/r_\text{sep}\), so it is zero at distance
+\(r_\text{sep}\) and strongest at contact. Agent \(i\)'s total
+separation force \(\mathbf{F}_i\) is the sum of these pushes, scaled by
+the separation strength \(\beta\).
+
+\textbf{Position update.} Each step, positions update as
+\[\mathbf{x}_i(t + \Delta t) = \mathbf{x}_i(t) + \Delta t \left[ s_i (\cos\theta_i, \sin\theta_i) + \beta\, \mathbf{F}_i \right].\]
+Horizontal positions wrap around the periodic boundary. An agent that
+reaches \(y \le 0\) is placed at \(y = 0\) and marked as landed, after
+which it dries faster. Neighbor searches use a k-d tree
+(\texttt{scipy.spatial.cKDTree}) with periodic boundaries.
+
+\textbf{Experiments.} Starting from the baseline values in Table 1, we
+will vary (i) the angular noise \(\eta\) and the spread of initial
+speeds \(\sigma_v\), (ii) the drying rates \(\gamma\) and \(\gamma_s\),
+and (iii) the crowding strength \(k\) along with the front/back
+asymmetry \(w_\text{back}/w_\text{front}\). For each setting, we will
+check whether the deposited agents form arched ``frown'' clusters like
+those in Figures 1--3.
+
+\begin{table}
+  \centering
+\begin{tabular}{lll}
+\hline
+Parameter & Symbol & Value \\
+\hline
+Domain size & \(L\) & 32 \\
+Agent density & \(\rho\) & 10 \\
+Influence radius & \(r_0\) & 0.3 \\
+Base speed & \(v_0\) & 0.3 \\
+Speed variation & \(\sigma_v\) & 0.05 \\
+Angular noise & \(\eta\) & 0.1 \\
+Crowding strength & \(k\) & 1 \\
+Front / back weights & \(w_\text{front}, w_\text{back}\) & 0.5, 2.3 \\
+Drying rate (all / landed) & \(\gamma, \gamma_s\) & 0.01, 0.03 \\
+Separation radius / strength & \(r_\text{sep}, \beta\) & 0.1, 0.6 \\
+Time step / duration & \(\Delta t\), \(T\) & 1, 100 \\
+  \hline
+  \end{tabular}
+\caption{Baseline parameters for the thin-film model.}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{../img/A4_last_frame.png}
+\caption{Result based on the parameters above of the thin film falling}
+\end{figure}
+
+
+\subsection{Adding iterative film layers}
+
+\todo{\textbf{--- Ale's note: This section was me --- }}
+
+This work is still in progress. When you drive a car, the mud dries, then you drive it again. To model this, we can run iterative waves of thin film falling. In this iteration, each wave of thin film runs until all particles stop moving, then a new wave of mud appears. 
+
+\begin{figure*}[ht!]
+   \subfloat[\label{fig:PKR}]{%
+      \includegraphics[width=.32\textwidth]{img/iterative_1.png}
+}
+\hspace{\fill}
+   \subfloat[\label{fig:PKT} ]{%
+      \includegraphics[width=.32\textwidth]{img/iterative_2.png}
+}
+\hspace{\fill}
+   \subfloat[\label{fig:tie5}]{%
+      \includegraphics[ width=0.32\textwidth]{img/iterative_3.png}}\\
+ \caption{Preliminary results for an iterative thin film falling. This is the same universe after three waves of thin films, with each new film coming once the previous film has dried out and stopped moving. Further work is needed.}
+    \label{fig:iterativefilm}
+\end{figure*}
+
+Preliminary results are in Figure~\ref{fig:iterativefilm}. As currently written, the parameters for which the thin film falling works well do not leave room for a second iteration because the number of neighbors grows too quickly. A few ideas to develop this further:
+
+\begin{itemize}
+  \item Develop two kinds of boids, a ``stuck'' boid (the boids from previous iterations) and the current boids. Stuck boids should have an much attenuated neighbor effect.
+  \item The repulsion should shrink with hydration. This would model mud droplets getting smaller, and would leave more room for further iterations.
+  \item Attenuate all neighbor effect by hydration level.
+
+\end{itemize}
+
+\todo{\textbf{--- Ale's note: Everything under this is pasted from the presubmission again --- }}
+
+\subsection{Things to add:}
+\label{things-to-add}
+
+\subsubsection{Analysis}
+\label{analysis}
+
+For every model, and for the photographs in Figures 1--3, we will
+measure the deposited mud using the following statistics:
+
+\begin{itemize}
+\item
+  \textbf{Number of arches} per unit width of surface.
+\item
+  \textbf{Arch width}: the horizontal distance between the two ends of
+  an arch, averaged over all arches.
+\item
+  \textbf{Arch aspect ratio}: the height of an arch's peak divided by
+  its width.
+\end{itemize}
+
+To identify arches, we reduce the deposited mud to a height profile
+\(y(x)\) along the surface and treat each stretch between neighboring
+local minima as one arch. A model reproduces the pattern if its
+statistics match those of the real mud across a range of parameters.
+
+\subsubsection{Networks}
+\label{networks}
+
+To compare patterns across models, we will convert each final state into
+a network. Nodes are mud particles (agents, or muddy cells in the
+cellular automaton), and two nodes are connected if they are within
+distance \(r\) of each other. Connected components correspond to mud
+clusters, and we will compare the cluster size distribution, degree
+distribution, and clustering coefficient across models and against
+networks built from the photographs.
+
+
+
+\section{Conclusion}
+
+\bibliography{refs}
+
+\clearpage
+
+\end{document}
