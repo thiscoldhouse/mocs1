@@ -22,18 +22,21 @@
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning}
 \captionsetup{justification=raggedright,singlelinecheck=false}
 \usepackage{xurl}  % breaks finnicky urls on hyphens
-\usepackage{hyperref}
-\hypersetup{
-  hypertexnames=false,
-  colorlinks=true,
-  allcolors=todoblue,
-  urlcolor=todoblue,  % needs a color other than black
-  linkcolor=todoblue,
-  citecolor=todoblue,
-  pdfborder={0 0 0},
-  breaklinks=true,
-}
-
+% \usepackage{hyperref} TODO: this was breaking references for some reason
+% \hypersetup{
+%   hypertexnames=false,
+%   colorlinks=true,
+%   allcolors=todoblue,
+%   urlcolor=todoblue,  % needs a color other than black
+%   linkcolor=todoblue,
+%   citecolor=todoblue,
+%   pdfborder={0 0 0},
+%   breaklinks=true,
+% }
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{wasysym}
+\usepackage{newclude}
 
 \newcommand\todo[1]{\textcolor{red}{#1}}
 \newcommand{\citepos}[1]{%
@@ -58,7 +61,7 @@ Modeling Uneven Deposition DYnamics with Cellular Automata Rules+ (MUDDYCAR+)
 \maketitle
 
 \section{Introduction}
-Our goal is to determine whether and by what mechanism mud "frowns" on cars --- which are ubiquitous in muddy Vermont --- can be described using simple mathematical models described in class. An example of these frowns is provided in Figures~\ref{fig:mud1} and \ref{fig:mud2}, though the pattern (or perhaps similar patterns) may be visible in other media, such as deposition from suspended sediment (soy milk) shown in Figure ~\ref{fig:soy}.
+Our goal is to determine whether and by what mechanism mud ``frowns'' on cars --- which are ubiquitous in muddy Vermont --- can be described using simple mathematical models described in class. An example of these frowns is provided in Figures~\ref{fig:mud1} and \ref{fig:mud2}, though the pattern (or perhaps similar patterns) may be visible in other media, such as deposition from suspended sediment (soy milk) shown in Figure ~\ref{fig:soy}.
 
 \begin{figure}
 \centering
@@ -84,18 +87,20 @@ Our goal is to determine whether and by what mechanism mud "frowns" on cars --- 
 
 This model is intended to simulate the effect of uniform, random spray of mud on a vehicle using an iterative percolation with rules from cellular automata. Given enough time, both variations on this model produce a completely filled space, much like a dirty enough car does not show the characteristic mud pattern. Unfortunately, our target pattern happens in between. There are many, much simpler ways of filling a grid than this. Ultimately, this approach proved less promising than that in Section~\ref{thin-film-falling}, but we briefly explain it here nonetheless.
 
-\textbf{Iterative percolation}: The first variation involves the successive application of the percolation model, i.e., each cell will be assigned to ``mud'' or ``clean'' with some constant probability \(p_m\). After each step, new mud sticks to the surface only if there is mud in any of the cells directly above, diagonally above, or immediatley next to it, but not below, using a Moore neighborhood. Otherwise, the cell becomes clean again. Cells with mud from previous steps will remain muddy. This is intended to simulate mud hitting the car's surface at an angle, with mud only sticking to other mud; otherwise it bounces off. 
+\subsection{Method}
 
-Parameters include the width/height of the world, the peroclation density, and the number of steps. We chose a continuous world with wrapping boundary conditions.
+\textbf{Iterative percolation.} The first variation involves the successive application of the percolation model, i.e., each cell will be assigned to ``mud'' or ``clean'' with some constant probability \(p_m\). After each step, new mud sticks to the surface only if there is mud in any of the cells directly above, diagonally above, or immediately next to it, but not below, using a Moore neighborhood. Otherwise, the cell becomes clean again. Cells with mud from previous steps will remain muddy. This is intended to simulate mud hitting the car's surface at an angle, with mud only sticking to other mud; otherwise it bounces off. 
+
+Parameters include the width/height of the world, the percolation density, and the number of steps. We chose a continuous world with wrapping boundary conditions.
 
 
-\textbf{Sliding percolation}: In a second variation of this approach, we attempt to simulate mud splatters sliding until they touch mud. After a seed percolation, we do successive, iterative percolations. On each pass, mud slides down and stops moving if it comes into contact with mud, which it can only mud directly below, diagonally below on either side. Unattached particles shift one row down before the next pass, and newly attached particles can support further attachment on following passes. Each cycle las
+\textbf{Sliding percolation.} In a second variation of this approach, we attempt to simulate mud splatters sliding until they touch mud. After a seed percolation, we do successive, iterative percolations. On each pass, mud slides down and stops moving if it comes into contact with mud either directly below or diagonally below on either side. Unattached particles shift one row down before the next pass, and newly attached particles can support further attachment on following passes. Each cycle las
 
-Parameters and boundary conditions are the same as above: the width/height of the world, the peroclation density, and the number of steps. Our boundaries wrapped around.
+Parameters and boundary conditions are the same as above: the width/height of the world, the percolation density, and the number of steps. Our boundaries wrapped around.
 
 \subsection{Results}
 
-\textbf{Iterative percolation}: The iterative percolation produced hairy, many-legged spider pattern seen in Figure~\ref{fig:spiders}. Changing the paramters did not affect fundamental behavior: A bigger world resulted in more of the same pattern, and a smaller or larger percolation density meant that the spiders happened slower or faster, respectively.
+\textbf{Iterative percolation.} The iterative percolation produced hairy, many-legged spider pattern seen in Figure~\ref{fig:spiders}. Changing the parameters did not affect fundamental behavior: A bigger world resulted in more of the same pattern, and a smaller or larger percolation density meant that the spiders happened slower or faster, respectively.
 
 \begin{figure}
 \centering
@@ -105,7 +110,7 @@ Parameters and boundary conditions are the same as above: the width/height of th
 \end{figure}
 
 
-\textbf{Sliding percolation}: The sliding lattice model produced branched, dendritic deposits, eventually filling the entire space. Figures\ref{fig:sliding25} shows the characteristic emerging dendrite patterns. Figure~\ref{fig:slide275} shows the eventual end state. As in above, changes to paramaters merely changed the time scale.
+\textbf{Sliding percolation.} The sliding lattice model produced branched, dendritic deposits, eventually filling the entire space. Figures\ref{fig:sliding25} shows the characteristic emerging dendrite patterns. Figure~\ref{fig:slide275} shows the eventual end state. As in above, changes to parameters merely changed the timescale.
 
 
 \begin{figure}
@@ -126,9 +131,6 @@ target shape is not reproduced.
 \label{fig:slide275}
 \end{figure}
 
-
-
-\subsection{Results}
 
 \subsection{Discussion}
 
@@ -248,6 +250,7 @@ Time step / duration & \(\Delta t\), \(T\) & 1, 100 \\
 \centering
 \includegraphics[width=\linewidth]{../img/A4_last_frame.png}
 \caption{Result based on the parameters above of the thin film falling}
+\label{fig:thin-film-base}
 \end{figure}
 
 
@@ -319,7 +322,7 @@ clusters, and we will compare the cluster size distribution, degree
 distribution, and clustering coefficient across models and against
 networks built from the photographs.
 
-
+\input{validation}
 
 \section{Conclusion}
 
