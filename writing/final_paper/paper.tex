@@ -69,7 +69,7 @@ Modeling Uneven Deposition DYnamics with Cellular Automata Rules+ (MUDDYCAR+)
 \section{Introduction}
 Our goal is to determine whether and by what mechanism mud ``frowns'' on cars --- which are ubiquitous in muddy Vermont --- can be described using simple mathematical models described in class. Examples of these frowns are provided in Figures~\ref{fig:mud1} and \ref{fig:mud2}, though the pattern (or perhaps similar patterns) may be visible in other media, such as deposition from suspended sediment (soy milk) shown in Figure~\ref{fig:soy}.
 
-This was accomplished through the testing of three classes of models: 1) percolation using cellular automata-esque rules, 2) agent based modelling of a thin falling film of mud, and 3) agent-based model with Galton-board dynamics. The second model was the closest visual match to patterns in mud and so a variety of computer vision techniques were tested to attempt to validate the thin-film model.
+This was accomplished through the testing of three classes of models. In Section~\ref{sec:spider}, we explore percolation using cellular automata-esque rules. Section~\ref{sec:galton} uses an agent-based model with Galton-board dynamics, and Section~\ref{thin-film-falling} uses an agent based modelling of a thin falling film of mud. We have ordered this from least to most promising. Because the third model was the closest visual match to patterns in mud, we then developed a variety of computer vision techniques to attempt to validate the thin-film model.
 
 This paper reports the theoretical model, method, and results of each of the three models separately, then enumerates method and results of the validation procedure, before concluding. 
 
@@ -90,7 +90,7 @@ This paper reports the theoretical model, method, and results of each of the thr
 \end{figure*}
 
 \section{Percolation + Cellular Automatish}
-
+\label{sec:spider}
 This model is intended to simulate the effect of uniform, random spray of mud on a vehicle using an iterative percolation with rules from cellular automata. Given enough time, both variations on this model produce a completely filled space, and, much like a dirty enough car, does not show the characteristic mud pattern. Unfortunately, our target pattern happens in between. There are many, much simpler ways of filling a grid than this. Ultimately, this approach proved less promising than that in Section~\ref{thin-film-falling}, but we briefly explain it here nonetheless.
 
 \subsection{Method}
@@ -100,7 +100,7 @@ This model is intended to simulate the effect of uniform, random spray of mud on
 Parameters include the width and height of the world, the percolation density ($p_m$), and the number of steps. We chose a continuous world with wrapping boundary conditions.
 
 
-\textbf{Sliding percolation.} In a second variation of this approach, we attempt to simulate mud splatters sliding until they touch mud. After a seed percolation, we do successive, iterative percolations. During each iteration, mud slides down and stops moving if it comes into contact with mud either directly below or diagonally below on either side. Unattached particles shift one row down before the next pass, and newly attached particles can support further attachment on following passes. % Each cycle las TODO@Ale: missing end of this sentence? 
+\textbf{Sliding percolation.} In a second variation of this approach, we attempt to simulate mud splatters sliding until they touch mud. After a seed percolation, we do successive, iterative percolations. During each iteration, mud slides down and stops moving if it comes into contact with mud, which practiclaly can only happen if it encounters mud either directly below or diagonally below on either side in its Moore neighborhood. Unattached particles shift one row down before the next pass, and newly attached particles can support further attachment on following passes. After $L$ shifts, if a new percolation has stuck, meaning that it has never had another mud particle in its immediate vicinity, then it is removed from the world.
 
 Parameters and boundary conditions are the same as above: the width and height of the world, the percolation density ($p_m$), and the number of steps. Once again, boundaries were chosen to wrap around.
 
@@ -116,7 +116,7 @@ Parameters and boundary conditions are the same as above: the width and height o
 \end{figure}
 
 
-\textbf{Sliding percolation.} The sliding lattice model produced branched, dendritic deposits, eventually filling the entire space. Figure~\ref{fig:sliding25} shows the characteristic emerging dendrite patterns. Figure~\ref{fig:slide275} shows the eventual end state. At later time steps (>250), the entire lattice is heavily saturated, and our target shape is not reproduced. As in above, changes to parameters merely changed the timescale.
+\textbf{Sliding percolation.} The sliding lattice model produced branched, dendritic deposits, eventually filling the entire space. Figure~\ref{fig:sliding25} shows the characteristic emerging dendrite patterns. At later time steps (>250), the entire lattice is heavily saturated, and our target shape is not reproduced. As in above, changes to parameters merely changed the timescale.
 
 
 \begin{figure}
@@ -128,17 +128,49 @@ percolation model.}
 \end{figure}
 
 
-\begin{figure}
-\centering
-\includegraphics[width=\linewidth]{../img/sliding_275.png}
-\caption{Highly overfilled lattice at step 275 of the sliding percolation model. Dendritic patterns evident at step 25 are no longer visible.}
-\label{fig:slide275}
-\end{figure}
 
 
 \subsection{Discussion}
 
 Though the patterns --- both the spiders and the dendrites --- were interesting, neither were close visual matches to the mud patterns on cars. Though additional iteration may reveal closer visual matches (e.g., modifying the cellular automata rules in either case), these models were not validated in subsequent work. 
+
+
+\section{Galton board}
+\label{sec:galton}
+In this section, we simulate mud as boids falling down a Galton board. Mud drops slide down a car panel like balls on a Galton board. The surface has pegs. When a drop hits a peg, or mud that  has already stuck, it either sticks there or gets knocked diagonally left or right and keeps sliding. Stuck drops become mud, which later drops treat like pegs. Drops that reach the bottom edge drain off.    
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../img/galton_results.png}
+\caption{Snapshots of the world for the Galton Board model outputs at three different points.}
+\label{fig:galton}
+\end{figure*}
+
+
+To run a simulation, we seed the board with its initial pegs. We attempted two different peg board arrangements: regular and random. The former is the typical Galton board, and the latter is a variation that places the pegs randomly, as in a typical percolation simulation. After that initial seed, we release $n_{\text{drops}}$ particles one at a time. Balls appear either at the top, as in a typical Galton board, or it appears anywhere randomly on the board.  Each ball then runs until it is either drained or stuck, then the next ball appears.
+
+Parameters for this model are in Table~\ref{tab:gb_params}, along with sample values. Sample results are in Figure~\ref{fig:galton}. In our runs, the random runs produced consistently closer patterns to that of our target images. In the end, though there are some preliminary, interesting results here that we could develop in future work, we decided to concentrate our efforts on Section~\ref{thin-film-falling} for this paper, which was yielding our most promising results.
+
+\begin{table*}[htbp]
+\centering
+\caption{Parameters for the Galton Board simulations, along with example values from a run.}
+\label{tab:gb_params}
+\begin{tabular}{lll}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Description} \\
+\hline
+$H, W$ & $200, 200$ & Grid height and width (cells) \\
+$n_{\text{drops}}$ & $60000$ & Number of mud drops released \\
+$\texttt{peg\_layout}$ & \texttt{regular} & Peg arrangement (random or regular) \\
+$p_{\text{peg}}$ & $0.01$ & Probability of a peg in a random layout \\
+$\texttt{peg\_spacing}$ & $10$ & Distance between pegs in a regular layout \\
+$p_{\text{stick\_peg}}$ & $0.2$ & Probability of sticking upon hitting a peg \\
+$p_{\text{stick\_mud}}$ & $0.2$ & Probability of sticking upon hitting stuck mud \\
+$p_{\text{stick\_contact}}$ & $0.2$ & Probability of sticking per contact with a peg or mud cell \\
+$p_{\text{left}}$ & $0.5$ & Probability of attempting leftward deflection first \\
+\hline
+\end{tabular}
+\end{table*}
 
 
 \section{Thin film falling}
@@ -312,23 +344,6 @@ Preliminary results are in Figure~\ref{fig:iterativefilm}. As currently written,
 
 \end{itemize}
 
-\section{Galton board}
-
-% # Mud as a film that slides down a Galton board
-
-% \centering
-% ![](img/Galton_box.jpg)
-
-% # Mud as a film that slides down a Galton board
-
-% - Mud percolates onto a Galton board in waves
-% - When drop hits a peg or mud that has already stuck, it either sticks or gets knocked diagonally left or right and keeps sliding. 
-% - Stuck drops become mud, which later drops treat like pegs
-% - Drops that reach the bottom edge drain off
-
-% # 
-
-% ![](img/galton_results.png)
 
 \input{validation}
 
