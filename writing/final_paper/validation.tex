@@ -28,12 +28,12 @@ We performed an informal parameter search and found that thresholds between 8 an
 \end{equation}
 We classify strong pixels ($S$) as mud and background pixels ($B$) as paint. A weak pixel ($W$) counts as mud if a path through $S\cup W$ connects it to a strong pixel. Each step can reach any of the eight pixels in the Moore neighborhood, including diagonal neighbors. The resulting binary occupancy matrix records mud as True (T) and paint as False (F).
 
-\begin{figure}[!htbp]
+\begin{figure*}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{../img/hysteresis.pdf}
-    \caption{\textbf{From photograph to binary mask.} We processed the full \texttt{mud2-cropped.jpg} image before extracting this $8\times8$ patch. The outlined pixels both fall in the weak class. The pixel with contrast 11.0 reaches a strong pixel through the weak pixel diagonally above it to the left. The pixel with contrast 10.4 has no such path. Values are rounded only for display.}
+    \includegraphics[width=0.75\linewidth]{../img/hysteresis.pdf}
+    \caption{From photograph to binary mask. We processed the full \texttt{mud2-cropped.jpg} image before extracting this $8\times8$ patch. The outlined pixels both fall in the weak class. The pixel with contrast 11.0 reaches a strong pixel through the weak pixel diagonally above it to the left. The pixel with contrast 10.4 has no such path. Values are rounded only for display.}
     \label{fig:hysteresis}
-\end{figure}
+\end{figure*}
 
 These transformations yield comparable forms for the empirical and simulated data, but comparisons must be carefully qualified. The simulation output is ostensibly frontoparallel and each pixel represents the same area as any other pixel. This is not the case for empirical images, which are subject to lens distortion, camera distance, and curved deposition surfaces. We also cropped the empirical images to exclude other features, such as panel gaps and other unrelated vehicle components. These are common difficulties in image-based model validation.
 
@@ -67,7 +67,7 @@ In all four frames we found frowns more frequently than smiles, for a pooled fro
 
 \textbf{Rasterization.} The same simulated configuration can yield substantially different morphological statistics depending on the method of discretization. Taking the final particle configuration from one run, $\mathbf X_T\in[0,32]^{N_T\times2}$, we independently rasterize it at 6 resolutions. 
 
-\begin{table}[htbp]
+\begin{table*}[htbp]
     \centering
     \small
     \setlength{\tabcolsep}{6pt}
@@ -91,7 +91,7 @@ In all four frames we found frowns more frequently than smiles, for a pooled fro
     Frown fraction is the proportion of qualifying arches classified
     as frowns.}
     \label{tab:rasterization}
-\end{table}
+\end{table*}
 
 Our minimum width of six pixels corresponds to 1.5 simulation units at $128^2$ and 0.75 at $256^2$. Doubling the resolution similarly halves the minimum rise and branch length in simulation units. An arch that fails the eligibility criteria at one resolution may satisfy them at another, even if the underlying geometry remains unchanged. This severely compromises validation; given our empirical frown fraction of 74.5\%, across the six rasterizations of the same simulation, the estimated frown fraction ranges from 55.9\% to 81.6\%. We could ostensibly improve or worsen the apparent agreement between model and observation just by changing a visualization parameter. Further, lacking any independent correspondence between simulation units and physical distances, we have no justification for preferring one particular resolution over another on the basis of its agreement with the empirical pattern.
 
@@ -124,12 +124,12 @@ For each binary occupancy matrix, we computed horizontal and vertical autocorrel
 \subsection{Results}\label{subsec:results}
 At all five lags from 1\% through 2\%, horizontal autocorrelation exceeded vertical autocorrelation in every empirical and simulated mask. How well the model does depends on which direction we look.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!htbp]
     \centering
-    % \includegraphics[width=\linewidth]{10_thin_film_acf.png} TODO: missing this image
-    \caption{\textbf{How far away are we likely to find more mud?} Horizontal (left) and vertical (right) autocorrelation at lags of 1\% to 6\%. The dotted line marks the 3\% lag. Shading shows the full range of values at each lag.}
+    \includegraphics[width=0.75\linewidth]{../img/10_thin_film_acf.png} 
+    \caption{Horizontal (left) and vertical (right) autocorrelation at lags of 1\% to 6\%. The dotted line marks the 3\% lag. Shading shows the full range of values at each lag.}
     \label{fig:acf}
-\end{figure}
+\end{figure*}
 
 \paragraph{Horizontally.} At a lag of 1\%, median horizontal autocorrelation was 0.274 in the empirical images and 0.253 in the simulations (Figure~\ref{fig:acf}, left). By 3\%, the respective values had fallen to 0.025 and 0.018. Given that we did not know how much of a car door we had simulated, we were struck by how closely the two curves followed one another.
 
@@ -149,7 +149,7 @@ At all five lags from 1\% through 2\%, horizontal autocorrelation exceeded verti
         Simulated, filtered & 3.71\% & 3.25--4.77\% & $-0.064$ \\
         \bottomrule
     \end{tabular}
-    \caption{\textbf{How far does negative vertical autocorrelation persist?} We report the first return to zero as a percentage of the shorter image dimension. The last two rows use exactly the same particle positions and grids.}
+    \caption{How far does negative vertical autocorrelation persist? We report the first return to zero as a percentage of the shorter image dimension. The last two rows use exactly the same particle positions and grids.}
     \label{tab:crossing}
 \end{table}
 
@@ -162,4 +162,4 @@ We could therefore improve the apparent agreement in Table~\ref{tab:crossing} wi
 
 Finally, we still have two photographs. Binarizing four crops seven ways tells us something about the consequences of our image preparation decisions and very little about how much mud splatters vary from car to car. For this reason, the ranges we report describe the variation we observed across frames, runs, and processing choices. They are not confidence intervals.
 
-Returning to Figure~\ref{fig:not-mud-vs-mud}, we can at least say what it was about the second splatter that looked so much like mud. The model produces deposits that persist farther horizontally than vertically, and the horizontal correlations decay at much the same rate as in our photographs. We have considerably less confidence in our ability to say how far apart the ridges ought to be, or whether the model produces the right number of frowns.
+Returning to Figures~\ref{fig:spiders} and \ref{fig:sliding25}, we can at least say what it was about the second splatter that looked so much like mud. The model produces deposits that persist farther horizontally than vertically, and the horizontal correlations decay at much the same rate as in our photographs. We have considerably less confidence in our ability to say how far apart the ridges ought to be, or whether the model produces the right number of frowns.
