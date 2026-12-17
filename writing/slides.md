@@ -124,6 +124,10 @@ header-includes:
 - Stuck drops become mud, which later drops treat like pegs
 - Drops that reach the bottom edge drain off
 
+# 
+
+![](img/galton_results.png)
+
 # Metrics and validation (mostly future work)
 
 - **Vibes (great)**

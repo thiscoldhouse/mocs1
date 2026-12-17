@@ -144,18 +144,22 @@ def animate(i):
     return (qv,)
 
 
-anim = FuncAnimation(
-    fig, animate, np.arange(1, duration / deltat), interval=100 * deltat, blit=True
-)
+def main():
+    anim = FuncAnimation(
+        fig, animate, np.arange(1, duration / deltat), interval=100 * deltat, blit=True
+    )
 
-anim.save(f"output/A4_thin_film_falls.gif", dpi=90, fps=5)
-fig.savefig("output/A4_last_frame.png")
+    anim.save(f"output/A4_thin_film_falls.gif", dpi=90, fps=5)
+    fig.savefig("output/A4_last_frame.png")
 
-print(f"started with {N} boids, {len(pos)} still on the panel")
-print(f"drained off: {drained.sum()} ({drained.sum() / N:.1%})")
+    print(f"started with {N} boids, {len(pos)} still on the panel")
+    print(f"drained off: {drained.sum()} ({drained.sum() / N:.1%})")
 
-plt.figure(figsize=(5, 3))
-plt.plot(np.cumsum(drained))
-plt.xlabel("step")
-plt.ylabel("boids drained (cumulative)")
-plt.savefig("output/A4_cum_boids_drained.png")
+    plt.figure(figsize=(5, 3))
+    plt.plot(np.cumsum(drained))
+    plt.xlabel("step")
+    plt.ylabel("boids drained (cumulative)")
+    plt.savefig("output/A4_cum_boids_drained.png")
+
+if __name__ == '__main__':
+    main()

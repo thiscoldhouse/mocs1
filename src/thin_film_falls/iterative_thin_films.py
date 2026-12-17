@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 
 
 L = 32.0  # size of the world
-density = 1  # spatial density of boids
+density = 5  # spatial density of boids
 N = int(density * L**2)  # number of boids
 deltat = 1.0  # timestep of integration
 v0 = 0.3  # speed in deltat time units
@@ -206,7 +206,14 @@ def main():
         ])
         last_frames.append(this_tape[-1])
 
-    visualize_tape(tape, 'animation')
+    #visualize_tape(tape, 'animation')
+    
+    for i, frame in enumerate(last_frames):        
+        pos, hydration = frame
+        fig, ax = plt.subplots()
+        ax = create_scatter(pos, hydration, ax)
+        fig.savefig(f'output/iterative/{i}.png')
+
 
 
 
